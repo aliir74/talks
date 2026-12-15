@@ -29,20 +29,30 @@ for deck_path in "$DECKS_DIR"/*/; do
 
   pushd "$deck_path" > /dev/null
 
-  if [ ! -d node_modules ]; then
-    $PNPM install
-  fi
-
-  $PNPM build --base "/$slug/"
-
-  if [ ! -f dist/index.html ]; then
-    echo "ERROR: $slug build did not produce dist/index.html" >&2
-    exit 1
-  fi
-
   rm -rf "$DIST/$slug"
   mkdir -p "$DIST/$slug"
-  cp -R dist/. "$DIST/$slug/"
+
+  if [ -f package.json ]; then
+    # Slidev deck: build it, then copy its dist/.
+    if [ ! -d node_modules ]; then
+      $PNPM install
+    fi
+
+    $PNPM build --base "/$slug/"
+
+    if [ ! -f dist/index.html ]; then
+      echo "ERROR: $slug build did not produce dist/index.html" >&2
+      exit 1
+    fi
+
+    cp -R dist/. "$DIST/$slug/"
+  elif [ -f index.html ]; then
+    # Static deck: a self-contained index.html (plus assets) is published as is.
+    cp -R . "$DIST/$slug/"
+  else
+    echo "ERROR: $slug has neither package.json (Slidev) nor index.html (static)" >&2
+    exit 1
+  fi
 
   # Inject Vercel Web Analytics script into every built HTML page.
   # The script is auto-served at /_vercel/insights/script.js on Vercel deployments
@@ -53,11 +63,16 @@ for deck_path in "$DECKS_DIR"/*/; do
     rm -f "$html_file.bak"
   done < <(find "$DIST/$slug" -type f -name "*.html")
 
-  # Extract title from slides.md frontmatter (first `title:` line in the YAML block).
-  title=$(awk '
-    /^---$/ { if (!in_fm) { in_fm=1; next } else { exit } }
-    in_fm && /^title:/ { sub(/^title:[[:space:]]*/, ""); gsub(/^"|"$/, ""); print; exit }
-  ' slides.md)
+  # Title: slides.md frontmatter (`title:`) for Slidev decks, <title> for static decks.
+  title=""
+  if [ -f slides.md ]; then
+    title=$(awk '
+      /^---$/ { if (!in_fm) { in_fm=1; next } else { exit } }
+      in_fm && /^title:/ { sub(/^title:[[:space:]]*/, ""); gsub(/^"|"$/, ""); print; exit }
+    ' slides.md)
+  elif [ -f index.html ]; then
+    title=$(sed -n 's:.*<title>\([^<]*\)</title>.*:\1:p' index.html | head -n 1)
+  fi
   title="${title:-$slug}"
 
   LANDING_ITEMS+="    <li><a href=\"/$slug/\"><span class=\"t\">$title</span><span class=\"s\">/$slug/</span></a></li>"$'\n'
