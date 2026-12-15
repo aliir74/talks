@@ -40,6 +40,10 @@ open dist/index.html # landing page
 3. Run `pnpm build` to verify
 4. Commit and push — Vercel rebuilds automatically
 
+### Static HTML decks
+
+A deck can also be one self-contained `index.html` with no `package.json`. `build.sh` copies the folder as is and takes the landing-page title from `<title>`. Add `og:` meta tags and an `og-image.png` to the folder for link previews.
+
 ## Support This Project
 
 If you find this project useful, consider supporting its development:
