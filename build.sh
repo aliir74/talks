@@ -15,6 +15,9 @@ ROOT="$(cd "$(dirname "$0")" && pwd)"
 DIST="$ROOT/dist"
 DECKS_DIR="$ROOT/decks"
 
+# Short links (/go/<code>/): fail the build if vercel.json drifted from links.json.
+node "$ROOT/scripts/go.mjs" check
+
 rm -rf "$DIST"
 mkdir -p "$DIST"
 

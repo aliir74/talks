@@ -6,6 +6,16 @@
   "trailingSlash": true,
   "cleanUrls": true,
   "rewrites": [
-    { "source": "/:slug/:path+/", "destination": "/:slug/" }
+    {
+      "source": "/:slug/:path+/",
+      "destination": "/:slug/"
+    }
+  ],
+  "redirects": [
+    {
+      "source": "/go/ask2/",
+      "destination": "/why-ask-twice/?utm_source=linkedin&utm_medium=social&utm_campaign=why-ask-twice&utm_content=first-comment",
+      "permanent": false
+    }
   ]
 }

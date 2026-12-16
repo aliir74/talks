@@ -1,0 +1,15 @@
+{
+  "links": {
+    "ask2": {
+      "to": "/why-ask-twice/",
+      "utm": {
+        "source": "linkedin",
+        "medium": "social",
+        "campaign": "why-ask-twice",
+        "content": "first-comment"
+      },
+      "created": "2026-12-16",
+      "note": "LinkedIn first comment, Why ask twice? post 2026-12-16"
+    }
+  }
+}

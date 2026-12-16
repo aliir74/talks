@@ -77,6 +77,14 @@ If any deck fails to produce `dist/index.html`, the build aborts.
 9. Run `pnpm build` from the root to verify the deck slots into `dist/<slug>/` and appears in `dist/index.html`.
 10. Commit and push — Vercel rebuilds automatically.
 
+## Short links (`/go/<code>`)
+
+Shared links to a deck use a short link, never the raw UTM URL: `https://talks.aliirani.com/go/ask2` redirects (307) to `/why-ask-twice/?utm_source=linkedin&...`, so Vercel Web Analytics still sees the UTM tags on the landing page.
+
+- `links.json` is the source of truth. Add a link with `node scripts/go.mjs add <code> <deck-slug> --source <linkedin|telegram|x|email|talk> [--content <placement>] [--note "..."]`; it also writes the `/go/` entries of `vercel.json`'s `redirects`. Never edit those entries by hand: `build.sh` runs `go.mjs check` and fails the build if the two drift.
+- Codes are meaningful: `<deck code>[-<channel>]`, e.g. `ask2`, `ask2-tg`, `ask2-x`. A code is never changed or removed once posted; the script refuses both.
+- A new link is live only after the production deploy. Confirm with `node scripts/go.mjs verify <code>` (add `--base <preview-url>` for a preview) before posting it.
+
 ## Conventions
 
 - **No root lockfile.** Each deck owns its own `pnpm-lock.yaml`. Don't add a root one.
