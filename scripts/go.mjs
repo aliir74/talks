@@ -119,11 +119,12 @@ async function verify(args) {
   let url = `${base}/go/${code}`;
   for (let hop = 0; hop < 5; hop++) {
     const r = await fetch(url, { redirect: 'manual' });
+    await r.body?.cancel(); // an unread body keeps the socket open and node never exits
     if (r.status >= 300 && r.status < 400) { url = new URL(r.headers.get('location'), url).toString(); continue; }
     const got = new URL(url);
     if (r.status === 200 && got.pathname === want.pathname && got.search === want.search) {
       console.log(`ok: ${base}/go/${code} -> ${url}`);
-      return;
+      process.exit(0);
     }
     die(`go/${code} ended at ${url} (HTTP ${r.status}); expected ${want}`);
   }
