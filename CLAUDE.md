@@ -19,7 +19,7 @@ pnpm build           # runs build.sh
 open dist/index.html
 ```
 
-There are no tests or linters configured at the root. Per-deck linting depends on the deck — check the deck's own `package.json`.
+Run `bash .github/check.sh` before you push. It formats, lints, type checks, tests the short-link CLI, builds every deck and opens the result in Chromium. `CHECKS.md` lists the scope.
 
 ## Slidev workflow — use the slidev skills
 
@@ -87,7 +87,7 @@ Shared links to a deck use a short link, never the raw UTM URL: `https://talks.a
 
 ## Conventions
 
-- **No root lockfile.** Each deck owns its own `pnpm-lock.yaml`. Don't add a root one.
+- **The root lockfile holds check tools only.** `package-lock.json` pins them. Each deck owns its own `pnpm-lock.yaml`; don't add a root pnpm one.
 - **Landing page is generated, not committed.** `dist/` is built output; the landing page HTML lives inline in `build.sh`.
 - Personal repo — push as `aliir74` (see `~/Downloads/Coding/personal/CLAUDE.md`).
 - **This repo deploys publicly via Vercel — privacy-scan every commit.** Before staging, scan diffs for: internal Slack/ClickUp URLs, teammate names (Bardia, Annelie, Yalda, Dhanishta, Reza, Kasra, Payam, etc.), candid internal observations, vault paths (`[[Knowledge/...]]`). Working notes (plans, drafts, internal research) stay local — never commit `docs/plans/*` or similar to a public PR.

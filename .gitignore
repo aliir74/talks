@@ -8,3 +8,5 @@ decks/*/dist
 
 # Local-only working files (feedback notes, recordings, draft material)
 decks/*/_local/
+
+.checks

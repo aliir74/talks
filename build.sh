@@ -32,7 +32,7 @@ for deck_path in "$DECKS_DIR"/*/; do
 
   pushd "$deck_path" > /dev/null
 
-  rm -rf "$DIST/$slug"
+  rm -rf "${DIST:?}/$slug"
   mkdir -p "$DIST/$slug"
 
   if [ -f package.json ]; then
