@@ -167,6 +167,20 @@ test("a prompt can be edited, printed and copied", async ({
   await expect(page.locator("#p1")).not.toBeFocused();
 });
 
+test("the second Copy button reads the second prompt", async ({
+  page,
+  context,
+}) => {
+  await context.grantPermissions(["clipboard-read", "clipboard-write"]);
+  await openSlideWith(page, "#p2");
+  const card = page.locator(".prompt", { has: page.locator("#p2") });
+  await card.getByRole("button", { name: "Copy prompt" }).click();
+  await expect(card.getByRole("status")).toHaveText("Copied");
+  expect(await page.evaluate(() => navigator.clipboard.readText())).toBe(
+    await page.locator("#p2").inputValue(),
+  );
+});
+
 test("copy falls back when the clipboard is blocked", async ({ page }) => {
   await page.evaluate(() => {
     navigator.clipboard.writeText = () => Promise.reject(new Error("blocked"));

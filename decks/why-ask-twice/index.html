@@ -1747,16 +1747,16 @@
       aria-label="Speaker notes"
       class="slide-counter"
       id="slideCounter"
-      onclick="toggleNotes()"
+      data-action="notes"
     >
       01 / 14
     </button>
 
     <div class="nav-controls">
-      <button class="nav-btn" aria-label="Previous" onclick="prevSlide()">
+      <button class="nav-btn" aria-label="Previous" data-action="prev">
         &#8592;
       </button>
-      <button class="nav-btn" aria-label="Next" onclick="nextSlide()">
+      <button class="nav-btn" aria-label="Next" data-action="next">
         &#8594;
       </button>
     </div>
@@ -2300,9 +2300,7 @@
         <div class="demohead">
           <span class="nb-label nb-label-cream"
             >My Slack setup · Illustration</span
-          ><button class="nb-label play" onclick="toggleDemo(this)">
-            Show result
-          </button>
+          ><button class="nb-label play" data-action="demo">Show result</button>
         </div>
         <h2 class="nb-heading-lg">One click adds it to To Do.</h2>
         <div class="appshot">
@@ -3375,7 +3373,7 @@
         <div class="demohead">
           <span class="nb-label nb-label-cream"
             >My task board · Real board, sample tasks</span
-          ><button class="nb-label play" id="pick" onclick="pickTask()">
+          ><button class="nb-label play" id="pick" data-action="pick">
             ▶ Click Pick
           </button>
         </div>
@@ -3397,9 +3395,7 @@
       <section class="slide slide-7 demo">
         <div class="demohead">
           <span class="nb-label nb-label-cream">Gmail · Illustration</span
-          ><button class="nb-label play" onclick="toggleDemo(this)">
-            Show result
-          </button>
+          ><button class="nb-label play" data-action="demo">Show result</button>
         </div>
         <h2 class="nb-heading-lg">What if I just want a label?</h2>
         <div class="appshot">
@@ -3444,8 +3440,7 @@ Test twice with one sample. Show how to pause and undo. Ask before connecting ac
 Every five minutes while my Mac is awake, check new Slack saves. Add one task per message in the agreed status. Start with a verb, link to Slack and skip duplicate links.
 
 Test twice with one sample. Show how to pause and undo. Ask before connecting accounts, changing data or starting the schedule. Never send messages.</div>
-            <button class="nb-btn copy" onclick="copyText(this, 1)">
-              Copy prompt</button
+            <button class="nb-btn copy" data-action="copy1">Copy prompt</button
             ><span role="status"></span>
           </div>
         </div>
@@ -3472,8 +3467,7 @@ Ask me what’s missing. Show a sample result and how to pause and undo the test
             <div class="printText">Build an automation on my Mac. When [what starts it], use only [allowed information] to [one action]. Put the result in [where I’ll see it]. If the same item appears twice, [what to do].
 
 Ask me what’s missing. Show a sample result and how to pause and undo the test. Wait for my approval before connecting accounts, changing real data or starting the schedule. Never send messages.</div>
-            <button class="nb-btn copy" onclick="copyText(this, 2)">
-              Copy prompt</button
+            <button class="nb-btn copy" data-action="copy2">Copy prompt</button
             ><span role="status"></span>
           </div>
         </div>
@@ -3486,7 +3480,7 @@ Ask me what’s missing. Show a sample result and how to pause and undo the test
           <p class="close-subtitle">
             Bring one example. I’ll pair with you for 20 minutes.
           </p>
-          <button class="close-btn" onclick="prevSlide()">
+          <button class="close-btn" data-action="prev">
             Back to the prompts
           </button>
         </div>
@@ -3495,7 +3489,7 @@ Ask me what’s missing. Show a sample result and how to pause and undo the test
     <dialog>
       <b></b>
       <p></p>
-      <button class="nb-btn" onclick="toggleNotes()">Close</button>
+      <button class="nb-btn" data-action="notes">Close</button>
     </dialog>
     <script>
       let currentSlide = 0;
@@ -3732,6 +3726,23 @@ Ask me what’s missing. Show a sample result and how to pause and undo the test
         if (pane.open) pane.close();
         else pane.showModal();
       }
+      /** @param {string} action @param {(button: HTMLButtonElement) => void} run */
+      function bind(action, run) {
+        /** @type {NodeListOf<HTMLButtonElement>} */
+        const buttons = document.querySelectorAll(
+          'button[data-action="' + action + '"]',
+        );
+        buttons.forEach((button) =>
+          button.addEventListener("click", () => run(button)),
+        );
+      }
+      bind("demo", toggleDemo);
+      bind("notes", toggleNotes);
+      bind("prev", prevSlide);
+      bind("next", nextSlide);
+      bind("pick", pickTask);
+      bind("copy1", (button) => void copyText(button, 1));
+      bind("copy2", (button) => void copyText(button, 2));
       onresize = fit;
       fit();
       refresh();

@@ -12,7 +12,8 @@
     "@types/node": "26.6.12",
     "monocart-coverage-reports": "3.3.3",
     "oxlint": "1.100.0",
-    "pnpm": "10.16.0",
+    "parse5": "8.1.1",
+    "pnpm": "10.34.10",
     "prettier": "3.10.3",
     "type-coverage": "2.32.0",
     "typescript": "5.9.3"

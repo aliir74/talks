@@ -6,7 +6,7 @@ set -euo pipefail
 # URLSearchParams"). Pin to a known-good version via npx so it works on both
 # local machines (uses the project's pnpm if available) and Vercel.
 if [ "${VERCEL:-}" = "1" ]; then
-  PNPM="npx --yes pnpm@10.16.0"
+  PNPM="npx --yes pnpm@10.34.10"
 else
   PNPM="pnpm"
 fi
@@ -38,7 +38,7 @@ for deck_path in "$DECKS_DIR"/*/; do
   if [ -f package.json ]; then
     # Slidev deck: build it, then copy its dist/.
     if [ ! -d node_modules ]; then
-      $PNPM install
+      $PNPM install --frozen-lockfile
     fi
 
     $PNPM build --base "/$slug/"
@@ -51,7 +51,7 @@ for deck_path in "$DECKS_DIR"/*/; do
     cp -R dist/. "$DIST/$slug/"
   elif [ -f index.html ]; then
     # Static deck: a self-contained index.html (plus assets) is published as is.
-    cp -R . "$DIST/$slug/"
+    tar --exclude=_local -cf - . | tar -xf - -C "$DIST/$slug/"
   else
     echo "ERROR: $slug has neither package.json (Slidev) nor index.html (static)" >&2
     exit 1
